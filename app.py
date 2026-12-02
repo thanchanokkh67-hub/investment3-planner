@@ -97,7 +97,7 @@ TEXT = {
         ],
         "rec_header": "🎯 พอร์ตการลงทุนที่เหมาะสมกับคุณ",
         "mdd_title": "⚠️ ความเสี่ยงย้อนหลัง (Maximum Drawdown):",
-        "mdd_desc_sidebar": "แผนนี้เคยลดลงมากสุด **{mdd:.1f}%** หากลงทุน 100,000 บาท อาจเห็นมูลค่าเงินลงทุนเหลือต่ำสุดประมาณ **{min_val:,.0f} บาท**",
+        "mdd_desc_sidebar": "แผนนี้เคยลดลงมากสุด <strong>{mdd:.1f}%</strong> หากลงทุน 100,000 บาท อาจเห็นมูลค่าเงินลงทุนเหลือต่ำสุดประมาณ <strong>{min_val:,.0f} บาท</strong>",
         "btn_apply_rec": "📥 นำพอร์ตนี้ไปทดลองปรับสัดส่วน",
         "tabs": [
             "🔍 ค้นหาสินทรัพย์ทุกชนิดแบบเรียลไทม์",
@@ -141,14 +141,14 @@ TEXT = {
         "t2_m_ret": "ผลตอบแทนคาดหวัง/ปี",
         "t2_m_vol": "ความผันผวนพอร์ต/ปี",
         "t2_m_rr": "Return / Risk Ratio",
-        "t2_mdd_desc": "แผนนี้เคยลดลงมากสุด **{mdd:.1f}%** หากลงทุน {cap:,.0f} บาท อาจเห็นมูลค่าเงินลงทุนเหลือต่ำสุดประมาณ **{min_val:,.0f} บาท**",
+        "t2_mdd_desc": "แผนนี้เคยลดลงมากสุด <strong>{mdd:.1f}%</strong> หากลงทุน {cap:,.0f} บาท อาจเห็นมูลค่าเงินลงทุนเหลือต่ำสุดประมาณ <strong>{min_val:,.0f} บาท</strong>",
         "t2_pie_title": "สัดส่วนการจัดสรรเงินลงทุน (Asset Allocation)",
         "t2_line_x": "ปีที่",
         "t2_line_x_prefix": "ปีที่ ",
         "t2_line_y": "มูลค่าเงินลงทุนสะสม (บาท)",
         "t2_line_title": "แนวโน้มการเติบโตของเงินลงทุน {cap:,.0f} บาท ในระยะเวลา {yrs} ปี",
         "t3_sub": "📂 ตัวอย่างพอร์ตการลงทุน 3 รูปแบบตามระดับความเสี่ยง",
-        "t3_mdd_warn": "ลดลงสูงสุด (MDD): **{mdd:.1f}%** (เหลือต่ำสุด ~{min_val:,.0f} บาท จาก 100,000 บาท)",
+        "t3_mdd_warn": "ลดลงสูงสุด (MDD): <strong>{mdd:.1f}%</strong> (เหลือต่ำสุด ~{min_val:,.0f} บาท จาก 100,000 บาท)",
         "t3_col_asset": "สินทรัพย์",
         "t3_col_weight": "สัดส่วน (%)",
         "t4_sub": "📊 เปรียบเทียบผลตอบแทนและความเสี่ยงของสินทรัพย์ทุกประเภท",
@@ -219,7 +219,7 @@ TEXT = {
         ],
         "rec_header": "🎯 Recommended Portfolio for You",
         "mdd_title": "⚠️ Historical Risk (Maximum Drawdown):",
-        "mdd_desc_sidebar": "This strategy historically dropped up to **{mdd:.1f}%**. With 100,000 THB invested, the lowest value could reach approx. **{min_val:,.0f} THB**.",
+        "mdd_desc_sidebar": "This strategy historically dropped up to <strong>{mdd:.1f}%</strong>. With 100,000 THB invested, the lowest value could reach approx. <strong>{min_val:,.0f} THB</strong>.",
         "btn_apply_rec": "📥 Load This Portfolio into Sandbox",
         "tabs": [
             "🔍 Real-Time Asset Search",
@@ -263,14 +263,14 @@ TEXT = {
         "t2_m_ret": "Expected Return / Yr",
         "t2_m_vol": "Portfolio Volatility / Yr",
         "t2_m_rr": "Return / Risk Ratio",
-        "t2_mdd_desc": "This strategy historically dropped up to **{mdd:.1f}%**. With {cap:,.0f} THB invested, the lowest value could reach approx. **{min_val:,.0f} THB**.",
+        "t2_mdd_desc": "This strategy historically dropped up to <strong>{mdd:.1f}%</strong>. With {cap:,.0f} THB invested, the lowest value could reach approx. <strong>{min_val:,.0f} THB</strong>.",
         "t2_pie_title": "Asset Allocation Breakdown",
         "t2_line_x": "Year",
         "t2_line_x_prefix": "Year ",
         "t2_line_y": "Projected Portfolio Value (THB)",
         "t2_line_title": "Projected Growth of {cap:,.0f} THB Over {yrs} Years",
         "t3_sub": "📂 3 Standard Model Portfolios by Risk Level",
-        "t3_mdd_warn": "Max Drawdown (MDD): **{mdd:.1f}%** (Lowest value ~{min_val:,.0f} THB from 100,000 THB)",
+        "t3_mdd_warn": "Max Drawdown (MDD): <strong>{mdd:.1f}%</strong> (Lowest value ~{min_val:,.0f} THB from 100,000 THB)",
         "t3_col_asset": "Asset",
         "t3_col_weight": "Weight (%)",
         "t4_sub": "📊 Risk vs. Return Comparison Across All Asset Classes",
@@ -370,18 +370,58 @@ if is_dark:
     .stMarkdown, .stText, p, label, h1, h2, h3, h4, span {
         color: #f1f5f9;
     }
+    /* Fix st.success, st.info, st.warning, st.error alert boxes in Dark Mode */
+    [data-testid="stAlert"], div[role="alert"] {
+        background-color: #1e293b !important;
+        border: 1px solid #334155 !important;
+        color: #f8fafc !important;
+    }
+    [data-testid="stAlert"] p, [data-testid="stAlert"] strong, [data-testid="stAlert"] span,
+    div[role="alert"] p, div[role="alert"] strong, div[role="alert"] span {
+        color: #f8fafc !important;
+    }
+    [data-testid="stNotificationContentSuccess"] {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border-left: 4px solid #34d399 !important;
+        color: #ecfdf5 !important;
+    }
+    [data-testid="stNotificationContentInfo"] {
+        background-color: rgba(56, 189, 248, 0.16) !important;
+        border-left: 4px solid #38bdf8 !important;
+        color: #f0f9ff !important;
+    }
+    [data-testid="stNotificationContentWarning"] {
+        background-color: rgba(245, 158, 11, 0.16) !important;
+        border-left: 4px solid #fbbf24 !important;
+        color: #fffbeb !important;
+    }
+    [data-testid="stNotificationContentError"] {
+        background-color: rgba(239, 68, 68, 0.18) !important;
+        border-left: 4px solid #f87171 !important;
+        color: #fef2f2 !important;
+    }
+    /* Fix Inputs, Selectboxes, NumberInputs in Dark Mode */
+    .stTextInput input, .stNumberInput input, div[data-baseweb="select"] > div {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+    }
+    div[data-baseweb="popover"] ul, div[data-baseweb="menu"] {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+    }
     [data-testid="stMetricValue"] {
         color: #38bdf8 !important;
     }
     [data-testid="stMetricLabel"] {
         color: #94a3b8 !important;
     }
-    .stButton > button {
+    .stButton > button, .stDownloadButton > button {
         background-color: #1e293b !important;
         color: #f8fafc !important;
         border: 1px solid #334155 !important;
     }
-    .stButton > button:hover {
+    .stButton > button:hover, .stDownloadButton > button:hover {
         border-color: #38bdf8 !important;
         color: #38bdf8 !important;
     }
