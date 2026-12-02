@@ -36,9 +36,37 @@ if "custom_weights" not in st.session_state:
 
 
 def sync_weights_to_sliders(weights_dict: dict[str, float]):
+    # Remove any old slider keys not in the new weights_dict
+    for old_k in list(st.session_state.custom_weights.keys()):
+        if old_k not in weights_dict:
+            st.session_state.pop(f"sb_{old_k}", None)
     st.session_state.custom_weights = dict(weights_dict)
     for k, v in weights_dict.items():
         st.session_state[f"sb_{k}"] = float(v)
+
+
+def cb_apply_recommended(weights_dict: dict[str, float]):
+    sync_weights_to_sliders(weights_dict)
+
+
+def cb_auto_normalize():
+    s_tot = sum(st.session_state.custom_weights.values())
+    if s_tot > 0:
+        norm_w = {
+            k: round((v / s_tot) * 100.0, 1)
+            for k, v in st.session_state.custom_weights.items()
+        }
+        non_zero_keys = [k for k, v in norm_w.items() if v > 0]
+        target_k = non_zero_keys[0] if non_zero_keys else next(iter(norm_w))
+        norm_w[target_k] = round(norm_w[target_k] + (100.0 - sum(norm_w.values())), 1)
+        sync_weights_to_sliders(norm_w)
+        st.session_state["norm_warn_flag"] = False
+    else:
+        st.session_state["norm_warn_flag"] = True
+
+
+def cb_reset_moderate():
+    sync_weights_to_sliders(PORTFOLIO_MODELS[DEFAULT_MODEL_KEY]["weights"])
 
 
 # ---------------------------------------------------------
@@ -506,11 +534,12 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    if st.button(T["btn_apply_rec"], use_container_width=True):
-        for old_k in list(st.session_state.custom_weights.keys()):
-            st.session_state.pop(f"sb_{old_k}", None)
-        sync_weights_to_sliders(rec_model_data["weights"])
-        st.rerun()
+    st.button(
+        T["btn_apply_rec"],
+        use_container_width=True,
+        on_click=cb_apply_recommended,
+        args=(rec_model_data["weights"],),
+    )
 
 # ---------------------------------------------------------
 # 7. MAIN TABS (6 CORE MODULES)
@@ -623,27 +652,19 @@ with tab_sandbox:
 
         b1, b2 = st.columns(2)
         with b1:
-            if st.button(T["t2_btn_norm"], use_container_width=True):
-                s_tot = sum(st.session_state.custom_weights.values())
-                if s_tot > 0:
-                    norm_w = {
-                        k: round((v / s_tot) * 100.0, 1)
-                        for k, v in st.session_state.custom_weights.items()
-                    }
-                    non_zero_keys = [k for k, v in norm_w.items() if v > 0]
-                    target_k = non_zero_keys[0] if non_zero_keys else next(iter(norm_w))
-                    norm_w[target_k] = round(norm_w[target_k] + (100.0 - sum(norm_w.values())), 1)
-
-                    sync_weights_to_sliders(norm_w)
-                    st.rerun()
-                else:
-                    st.warning(T["t2_norm_warn"])
+            st.button(
+                T["t2_btn_norm"],
+                use_container_width=True,
+                on_click=cb_auto_normalize,
+            )
         with b2:
-            if st.button(T["t2_btn_reset"], use_container_width=True):
-                for old_k in list(st.session_state.custom_weights.keys()):
-                    st.session_state.pop(f"sb_{old_k}", None)
-                sync_weights_to_sliders(PORTFOLIO_MODELS[DEFAULT_MODEL_KEY]["weights"])
-                st.rerun()
+            st.button(
+                T["t2_btn_reset"],
+                use_container_width=True,
+                on_click=cb_reset_moderate,
+            )
+        if st.session_state.pop("norm_warn_flag", False):
+            st.warning(T["t2_norm_warn"])
 
     with col_right:
         is_ok, tot_pct, status_msg = check_portfolio_weights(st.session_state.custom_weights)
